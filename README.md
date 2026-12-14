@@ -75,3 +75,7 @@ Next.js App Router、React、TypeScript、Tailwind v4、shadcn/ui Base UI、Dice
 所有 commit／push 必須經 `@canis22788/git-czx`，且 commit 包含 type、scope、中文 subject 與中文條列 body。此套件目前提供 commit 介面，沒有 push 子命令，未自行改用原生 git push。
 
 新會員註冊後須等待審核，系統依設定寄信通知管理員前往「帳號管理」核准。管理員核准註冊申請後，系統會寄送電子郵件到申請人的註冊信箱。恢復停用帳號時不會重寄。既有會員與訪客結帳不受影響。
+
+## 操作通知
+
+使用 [shadcn Base UI Toast](https://ui.shadcn.com/docs/components/base/toast)。單次提示使用 `toast.add`，非同步操作使用 `toast.promise` 在同一則通知中呈現進度和結果。失敗時 Promise 仍會拒絕，呼叫端須處理失敗並保留可重試的狀態。

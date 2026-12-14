@@ -88,15 +88,22 @@ export function CartPage() {
             variant="outline"
             className="mt-4"
             onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(order.number)
-                toast.add({ title: "訂單編號已複製", type: "success" })
-              } catch {
-                toast.add({
-                  title: "無法複製，請手動選取訂單編號",
-                  type: "error",
+              await toast
+                .promise(
+                  Promise.resolve().then(() =>
+                    navigator.clipboard.writeText(order.number)
+                  ),
+                  {
+                    loading: { title: "複製中…" },
+                    success: { title: "訂單編號已複製" },
+                    error: {
+                      title: "無法複製，請手動選取訂單編號",
+                    },
+                  }
+                )
+                .catch(() => {
+                  // Toast 已提供手動複製方式。
                 })
-              }
             }}
           >
             <Copy />
@@ -122,20 +129,26 @@ export function CartPage() {
           <Button
             variant="outline"
             onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(
-                  `${window.location.origin}/order/${order.token}`
+              await toast
+                .promise(
+                  Promise.resolve().then(() =>
+                    navigator.clipboard.writeText(
+                      `${window.location.origin}/order/${order.token}`
+                    )
+                  ),
+                  {
+                    loading: { title: "複製中…" },
+                    success: {
+                      title: "訂單私密連結已複製，請妥善保存",
+                    },
+                    error: {
+                      title: "複製失敗，請開啟訂單後儲存網址",
+                    },
+                  }
                 )
-                toast.add({
-                  title: "訂單私密連結已複製，請妥善保存",
-                  type: "success",
+                .catch(() => {
+                  // Toast 已提供手動複製方式。
                 })
-              } catch {
-                toast.add({
-                  title: "複製失敗，請開啟訂單後儲存網址",
-                  type: "error",
-                })
-              }
             }}
           >
             <Copy />

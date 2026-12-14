@@ -5,9 +5,16 @@ for (const width of [1280, 390]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
     await page.route("**/api/thrift/**", async (route) => {
       const path = new URL(route.request().url()).pathname
-      if (path.endsWith("/admin/images")) return route.abort("failed")
+      if (path.endsWith("/admin/images")) {
+        await pending
+        return route.abort("failed")
+      }
       await route.fulfill({
         json: path.endsWith("/auth/me")
           ? { user: { id: "preview", name: "Preview", role: "admin" } }
@@ -24,10 +31,22 @@ for (const width of [1280, 390]) {
         "base64"
       ),
     })
+    const loading = page
+      .locator('[data-slot="toast"]')
+      .filter({ hasText: "圖片上傳中…" })
+    await expect(loading).toBeVisible()
+    const initial = await loading.elementHandle()
+    release()
     const notice = page
       .locator('[data-slot="toast"]')
       .filter({ hasText: "圖片上傳失敗" })
     await expect(notice).toBeVisible()
+    expect(
+      await notice.evaluate(
+        (element, original) => element === original,
+        initial
+      )
+    ).toBe(true)
     await expect
       .poll(() =>
         notice.evaluate((element) => {
