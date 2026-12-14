@@ -92,6 +92,7 @@ test("register field errors, password visibility and public API origin guard", a
   page,
 }) => {
   await page.goto("/register")
+  await expect(page.getByText(/審核通過後，我們會寄送通知/)).toBeVisible()
   await page.getByRole("button", { name: "建立帳號", exact: true }).click()
   await expect(page.getByText("此欄位為必填", { exact: true })).toBeVisible()
   await page.getByLabel(/^密碼/).fill("test-password-2026")

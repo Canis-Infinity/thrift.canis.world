@@ -583,23 +583,14 @@ const AdminListings = memo(function AdminListings({
                   accessorFn: (u) =>
                     u.role === "admin"
                       ? "管理員"
-                      : u.status === "active"
-                        ? "啟用"
-                        : "停用",
-                  cell: ({ row }) => {
-                    const u = row.original
-                    return (
-                      <>
-                        <Badge variant="secondary">
-                          {u.role === "admin"
-                            ? "管理員"
-                            : u.status === "active"
-                              ? "啟用"
-                              : "停用"}
-                        </Badge>
-                      </>
-                    )
-                  },
+                      : {
+                          pending: "待審核",
+                          active: "啟用",
+                          suspended: "停用",
+                        }[u.status],
+                  cell: ({ getValue }) => (
+                    <Badge variant="secondary">{getValue<string>()}</Badge>
+                  ),
                 },
                 {
                   id: "actions",
@@ -637,7 +628,13 @@ const AdminListings = memo(function AdminListings({
                                 }
                               }}
                             >
-                              {u.status === "active" ? "停用" : "啟用"}
+                              {
+                                {
+                                  pending: "核准",
+                                  active: "停用",
+                                  suspended: "啟用",
+                                }[u.status]
+                              }
                             </Button>
                             <Button
                               variant="ghost"

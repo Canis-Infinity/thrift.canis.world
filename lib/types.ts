@@ -9,7 +9,7 @@ export type User = {
   phone: string
   contact?: Contact
   role: "admin" | "user"
-  status: "active" | "suspended"
+  status: "pending" | "active" | "suspended"
   version: number
 }
 export type Product = {

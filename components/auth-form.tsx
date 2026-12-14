@@ -73,7 +73,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
         </h1>
         <p className="mt-3 mb-8 text-sm text-muted-foreground">
           {register
-            ? "填好資料就能開始使用，不用等審核。"
+            ? "管理員審核通過後，我們會寄送通知到您的註冊信箱。"
             : "登入後可查看使用此帳號成立的訂單。"}
         </p>
         <form
@@ -89,7 +89,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
                   await send("/auth/register", "POST", data)
                   router.push("/login")
                 },
-                "註冊成功，請登入"
+                "申請已送出，審核通過後會以電子郵件通知您"
               )
             else
               void submit(
