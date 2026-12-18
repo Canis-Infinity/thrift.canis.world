@@ -39,8 +39,10 @@ test("admin upload, catalog, guest checkout, private link, cancellation and mobi
   shop.on("pageerror", (e) => failures.push(e.message))
   await shop.goto("/")
   await shop.getByRole("button", { name: new RegExp(productName) }).click()
-  await shop.getByRole("button", { name: "加入購物車" }).click()
-  await shop.getByRole("dialog").getByRole("button", { name: "Close" }).click()
+  const productDialog = shop.getByRole("dialog", { name: productName })
+  await productDialog.getByRole("button", { name: "加入購物車" }).click()
+  await expect(productDialog).toBeHidden()
+  await expect(shop.getByText("已加入購物車", { exact: true })).toBeVisible()
   await shop.evaluate(() => window.scrollTo(0, 0))
   await shop.screenshot({
     path: "test-results/catalog-desktop.png",
@@ -74,7 +76,8 @@ test("admin upload, catalog, guest checkout, private link, cancellation and mobi
     .getByRole("dialog")
     .getByRole("link", { name: "登入 / 註冊" })
     .click()
-  await expect(shop.getByRole("heading", { name: "歡迎回來" })).toBeVisible()
+  await expect(shop).toHaveURL(/\/login$/)
+  await expect(shop.getByRole("heading", { name: "登入", level: 1 })).toBeVisible()
   await expect(shop.getByRole("dialog")).toHaveCount(0)
   await shop.screenshot({
     path: "test-results/login-mobile.png",
