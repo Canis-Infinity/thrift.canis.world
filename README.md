@@ -11,19 +11,19 @@
 在 `thrift` 執行：
 
 ```sh
-docker compose up -d --force-recreate
+docker compose up -d --build --force-recreate
 ```
 
 開啟 <http://localhost:7346>。預設透過 `http://host.docker.internal:7344` 存取後端；不需要新增 `.env`。若要改連接埠或 API 位址，參考 `.env.example`。
 
-Compose 每次啟動都執行 `npm ci`、production build、Next start；首次需等待依賴下載與字型下載。`docker compose ps` 的狀態為 healthy 代表前端已就緒。對外代理請將 `thrift.canis.world` 指向前端 7346，HTTPS 可啟用 PWA。反向代理上傳限制至少 13MB；Nginx 可設 `client_max_body_size 16m;`。
+Docker 建置階段執行 `npm ci` 和 production build，容器啟動時直接執行 standalone 伺服器；首次需等待依賴下載與字型下載。`docker compose ps` 的狀態為 healthy 代表前端已就緒。對外代理請將 `thrift.canis.world` 指向前端 7346，HTTPS 可啟用 PWA。反向代理上傳限制至少 13MB；Nginx 可設 `client_max_body_size 16m;`。
 
 在 backend 建立管理員：
 
 ```sh
 npm run create-thrift-admin
 # 或
-docker compose exec backend npm run create-thrift-admin
+docker compose exec backend node scripts/create-thrift-admin.js
 ```
 
 依提示輸入姓名、信箱、手機及密碼，不需要填寫管理員聯繫平台或帳號。密碼至少 12 個字元。顧客可由訂單頁的「聯絡 Canis」前往 <https://link.canis.world>。此指令不影響 debt 帳號。
@@ -79,3 +79,9 @@ Next.js App Router、React、TypeScript、Tailwind v4、shadcn/ui Base UI、Dice
 ## 操作通知
 
 使用 [shadcn Base UI Toast](https://ui.shadcn.com/docs/components/base/toast)。單次提示使用 `toast.add`，非同步操作使用 `toast.promise` 在同一則通知中呈現進度和結果。失敗時 Promise 仍會拒絕，呼叫端須處理失敗並保留可重試的狀態。
+
+## 正式映像維護
+
+使用 Docker BuildKit 與 Node.js 24 多階段建置。更新程式後執行 `docker compose up -d --build`。更新基底時核對 Dockerfile 的版本及 SHA-256，執行 `docker compose build --pull --no-cache` 再執行 `docker compose up -d`，確保 Alpine 安全更新重新套用。正式映像不含 npm，請在有 npm 的建置環境執行 `npm audit`。
+
+映像只帶入 Next.js standalone 伺服器和靜態資源，以非 root 帳號執行。部署後驗證首頁與靜態資源。
