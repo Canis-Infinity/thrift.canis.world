@@ -82,6 +82,6 @@ Next.js App Router、React、TypeScript、Tailwind v4、shadcn/ui Base UI、Dice
 
 ## 正式映像維護
 
-使用 Docker BuildKit 與 Node.js 24 多階段建置。更新程式後執行 `docker compose up -d --build`。更新基底時核對 Dockerfile 的版本及 SHA-256，執行 `docker compose build --pull --no-cache` 再執行 `docker compose up -d`，確保 Alpine 安全更新重新套用。正式映像不含 npm，請在有 npm 的建置環境執行 `npm audit`。
+使用 Docker BuildKit 與 Node.js 24 多階段建置。開發與更新相依套件沿用 npm，只提交 package-lock.json。Docker 以固定摘要的 Bun 1.5.0 讀取 npm 鎖檔，使用 --frozen-lockfile 與 --ignore-scripts 安裝，不執行相依套件的安裝腳本。專案建置腳本由 Node.js 執行。正式容器不包含 Bun。更新程式後執行 `docker compose up -d --build`。更新基底時核對 Dockerfile 的版本及 SHA-256，執行 `docker compose build --pull --no-cache` 再執行 `docker compose up -d`，確保 Alpine 安全更新重新套用。正式映像不含 npm，請在有 npm 的建置環境執行 `npm audit`。
 
 映像只帶入 Next.js standalone 伺服器和靜態資源，以非 root 帳號執行。部署後驗證首頁與靜態資源。
